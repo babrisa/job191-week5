@@ -1,0 +1,55 @@
+$ DATA_EXPLORER_TIMEOUT=0.001 python agent_client.py "What languages are spoken in Belgium?"
+[mcp] connected to server 'data-explorer' over STDIO
+[mcp] tools: ['search_countries', 'get_country_details']
+
+USER: What languages are spoken in Belgium?
+
+TOOL CALL  -> get_country_details({"name": "Belgium"})
+TOOL RESULT <- {
+  "error": "the country dataset did not respond within 0.001s; try again",
+  "error_type": "timeout"
+}
+
+ASSISTANT: The country dataset is temporarily unavailable. Please try again later.
+
+==================================================================
+$ DATA_EXPLORER_URL=https://raw.githubusercontent.com/mledoze/countries/master/missing.json python agent_client.py "Which countries border Spain?"
+[mcp] connected to server 'data-explorer' over STDIO
+[mcp] tools: ['search_countries', 'get_country_details']
+
+USER: Which countries border Spain?
+
+TOOL CALL  -> get_country_details({"name": "Spain"})
+TOOL RESULT <- {
+  "error": "the country dataset returned HTTP 404",
+  "error_type": "http_error"
+}
+
+ASSISTANT: I encountered an error while retrieving country details. Let me try a different approach to find the countries that border Spain. I'll search for Spain first to get more accurate information.
+
+==================================================================
+$ python agent_client.py "Give me details for the country Atlantis, and also for Korea."
+[mcp] connected to server 'data-explorer' over STDIO
+[mcp] tools: ['search_countries', 'get_country_details']
+
+USER: Give me details for the country Atlantis, and also for Korea.
+
+TOOL CALL  -> get_country_details({"name": "Atlantis"})
+TOOL RESULT <- {
+  "error": "no country matches 'Atlantis'; try search_countries to find the right name",
+  "error_type": "not_found"
+}
+
+TOOL CALL  -> get_country_details({"name": "Korea"})
+TOOL RESULT <- {
+  "error": "'Korea' matches 2 countries; call again with one of the candidate names",
+  "error_type": "ambiguous",
+  "candidates": [
+    "South Korea",
+    "North Korea"
+  ]
+}
+
+ASSISTANT: The country "Atlantis" does not exist in the dataset. Please try using the `search_countries` function to find the correct name.
+
+For "Korea," there are two possible countries: "South Korea" and "North Korea." Please specify which one you'd like details for.
